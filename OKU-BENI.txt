@@ -1,0 +1,81 @@
+İNGİLİZCE DEFTERİM — SÜRÜM 6
+
+!!! ESKİ SÜRÜMDEN GÜNCELLEME (notlarınız kaybolmasın) !!!
+1. Önce uygulamada "Yedek" veya "Ayarlar" sekmesinden "Yedek indir" deyin (telefonda ve PC'de ayrı ayrı).
+2. Netlify'da MEVCUT projenizi açın > "Deploys" sayfası > yeni zip'i çıkarıp
+   klasörü sayfanın altındaki bırakma alanına sürükleyin.
+   Netlify Drop sayfasını TEKRAR KULLANMAYIN: yeni adres oluşur ve notlar orada görünmez.
+3. Uygulamayı internet açıkken kapatıp yeniden açın ("Ayarlar" sekmesi görünmeli).
+Tek dosya (html) kullanıyorsanız: yedek indirin, yeni dosyayı açın, notlar görünmüyorsa "Yedek yükle".
+
+YENİLİKLER
+- DÜZELTME: Not düzenlerken yazılan cümlenin kelimeleri yeniden görünüyor ve kaydediliyor.
+- Notları PDF / Word olarak kaydetme (tek not, etap veya tümü; Türkçeli veya Türkçesiz).
+- "Bugün" sekmesi: zamanı gelen notlar, desteler, kelimeler ve zor kelimeler tek oturumda.
+- Notta "Hızlı ekle": important: önemli = crucial: kritik, vital — importance: önem
+- Ayarlar > Takvime hatırlatma: .ics dosyası. iPhone'da dosyayı açıp takvime ekleyin.
+  Google Takvim'de bilgisayardan calendar.google.com > Ayarlar > İçe aktar ile yükleyin.
+- Bugün > Çalışma özetim: son 7 gün, seri, en çok karıştırılan kelimeler.
+- Yedek uyarısı (sıklığı Ayarlar'dan; varsayılan haftada bir).
+- Kaydet düğmeleri düzeltildi.
+- Deste listesinde yalnızca adlar görünür; ada basınca ayrıntılar açılır.
+- Kart tekrar ayarı yalnızca "Ayarlar" sekmesinde.
+- "Ayarlar" içinde yedeği metin olarak alma / yükleme.
+- ÖNERİ: Dosyayı sohbet içi önizlemede değil, kurulu uygulamada veya Chrome'da kullanın.
+- Silme ve çarpı düğmeleri düzeltildi.
+- Notlarda ve düzenlemede başlığa basınca açılır / kapanır bölümler.
+- Kart tekrarı: Bilemedim = 3 kez daha, Bildim = toplam 2 kez (değiştirilebilir).
+- Cevaptan sonra Türkçe/İngilizce karşılıklar, eş anlamlılar ve örnek cümle.
+- Yıldız (☆) ile zor kelime listesi ve ona özel çalışma.
+- Destelerde Yeni / Öğreniliyor / Öğrenildi durumu (Öğrenildi: 3 ayrı çalışmada ilk denemede bilinen).
+- Not ve destelerde tekrar sayacı (+1), tekrar tarihi ve sıklık ayarı (⚙️).
+  Hatırlatma uygulama açıldığında görünür; uygulama kapalıyken bildirim GÖNDERMEZ.
+- Testte seçeneklerin Türkçesini görmek için eş anlamlıları "large: geniş" biçiminde girin.
+
+----------------------------------------------------------------
+İLK KURULUM
+
+GITHUB PAGES İLE
+1. Zip'i açın. İçindeki DOSYALARIN HEPSİNİ seçin (zip'in kendisini değil).
+2. GitHub deponuz > Add file > Upload files > dosyaları bırakın > Commit changes.
+   index.html deponun en üst düzeyinde olmalı (bir klasörün içinde değil).
+3. Settings > Pages > Deploy from a branch > main, /(root) > Save.
+4. Birkaç dakika sonra https://KULLANICIADI.github.io/DEPOADI/ adresini açın.
+5. Ana ekrandaki eski simgeyi silin, "Ayarlar" sekmesindeki "Uygulamayı yükle" düğmesine basın.
+Güncellemede de aynı depoya aynı şekilde yükleyin; adres değişmez, notlar korunur.
+
+A) TELEFONA VE PC'YE KURMA (bir kez yapılır, ücretsiz)
+Ana ekrana yüklenebilmesi için dosyaların internette bir adreste (https) durması gerekir.
+1. Bilgisayarda https://app.netlify.com/login adresinden ücretsiz hesap açın / giriş yapın.
+2. https://app.netlify.com/drop adresine gidin.
+3. ingilizce-defterim-pwa.zip dosyasını sayfadaki alana sürükleyip bırakın.
+4. Size ".netlify.app" ile biten bir adres verilir. Site şifreli/özel görünürse
+   Netlify ayarlarından herkese açık (public) yapın. Notlarınız yine yalnızca cihazınızda kalır.
+5. Adresi açın:
+   - Android (Chrome): ⋮ menüsü > "Uygulamayı yükle" veya "Ana ekrana ekle"
+   - iPhone (Safari): Paylaş > "Ana Ekrana Ekle"
+   - PC (Chrome/Edge): adres çubuğundaki yükle simgesi
+İlk açılıştan sonra internet olmadan da çalışır.
+
+B) KURMADAN HEMEN DENEME (PC)
+defterim-tek-dosya.html dosyasına çift tıklayın.
+Not: Burada yazdıklarınız kurulu uygulamaya kendiliğinden geçmez (Yedek indir / Yedek yükle ile taşınır).
+
+NOT YAZMA
+- Notlar > "+ Yeni not": başlık (1. Gün), etap (1. Etap), sonra "+ Cümle ekle".
+- Cümleyi yazın. Özne / Yüklem / Kalın / Mavi aracını seçip kelimelere dokunun.
+- "Anlam" aracı seçiliyken kelimeye dokunup Türkçesini yazın.
+- Kalıplar için alt çizgi: look_forward_to (tek kelime gibi görünür).
+- "+ Kelime ekle", "+ Eş anlamlı (=)", "+ İlişkili (—)" ile alt kısmı doldurun.
+
+KELİME DESTELERİ
+- Kelimeler > "+ Yeni gün" > "+ Kelime ekle" veya "Toplu ekle".
+- Eş anlamlıların Türkçesi: large: geniş, huge: kocaman
+- Birden fazla günü işaretleyip birlikte çalışabilirsiniz.
+- "Tekrar vakti gelen kelimeler": bildiğiniz kelime 1, 3, 7, 14, 30 gün sonra tekrar gelir.
+
+YEDEK — ÖNEMLİ
+Veriler yalnızca o cihazın tarayıcısında durur. Telefon ile PC kendiliğinden eşitlenmez.
+Tarayıcı verilerini silerseniz notlar da silinir. Düzenli olarak "Yedek indir" yapın.
+Yedek yüklerken aynı not/destenin içeriği iki tarafta da değiştiyse en son değiştirilen
+sürüm kalır (kelimeler tek tek birleştirilmez). Silinen bir not eski yedekten geri gelebilir.
