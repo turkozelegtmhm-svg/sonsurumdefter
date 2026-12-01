@@ -131,3 +131,7 @@ select.status.learning{border-color:#e8a317}select.status.known{border-color:var
   .paper{border:0;padding:0}
 }
 @media(max-width:420px){nav a{font-size:12px;padding-left:1px;padding-right:1px}}
+details.actions{margin-bottom:8px}
+details.actions>summary{display:inline-block;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:5px 12px;font-size:14px}
+.tools.inner{position:static;flex-wrap:wrap}
+span.en.s{border-radius:2px}

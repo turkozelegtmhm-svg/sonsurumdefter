@@ -1,4 +1,4 @@
-İNGİLİZCE DEFTERİM — SÜRÜM 6
+İNGİLİZCE DEFTERİM — SÜRÜM 7
 
 !!! ESKİ SÜRÜMDEN GÜNCELLEME (notlarınız kaybolmasın) !!!
 1. Önce uygulamada "Yedek" veya "Ayarlar" sekmesinden "Yedek indir" deyin (telefonda ve PC'de ayrı ayrı).
@@ -9,6 +9,8 @@
 Tek dosya (html) kullanıyorsanız: yedek indirin, yeni dosyayı açın, notlar görünmüyorsa "Yedek yükle".
 
 YENİLİKLER
+- Not içindeki düğmeler "☰ İşlemler" altında toplandı.
+- Özne / Yüklem / Kalın / Mavi araçları cümlenin Türkçesinde de kullanılabiliyor.
 - DÜZELTME: Not düzenlerken yazılan cümlenin kelimeleri yeniden görünüyor ve kaydediliyor.
 - Notları PDF / Word olarak kaydetme (tek not, etap veya tümü; Türkçeli veya Türkçesiz).
 - "Bugün" sekmesi: zamanı gelen notlar, desteler, kelimeler ve zor kelimeler tek oturumda.

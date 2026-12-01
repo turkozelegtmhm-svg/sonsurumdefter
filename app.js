@@ -64,6 +64,7 @@ function clean(d) {
     notes: list(d.notes).map(n => ({id: safeId(n.id), title: str(n.title), stage: str(n.stage), date: str(n.date), updated: +n.updated || 0,
       rep: cleanRep(n.rep, isDate(n.date) ? n.date : day(), settings.every),
       blocks: list(n.blocks).map(b => ({id: safeId(b.id), tr: str(b.tr), memo: str(b.memo),
+        trTokens: tokenize(str(b.tr), list(b.trTokens).map(t => ({w: str(t.w), tr: '', s: !!t.s, v: !!t.v, b: !!t.b, m: !!t.m}))),
         tokens: list(b.tokens).map(t => ({w: str(t.w), tr: str(t.tr), s: !!t.s, v: !!t.v, b: !!t.b, m: !!t.m})),
         words: list(b.words).map(w => ({id: safeId(w.id), en: str(w.en), tr: str(w.tr), syn: pairs(w.syn), rel: pairs(w.rel)}))}))})),
     decks: list(d.decks).map(k => ({id: safeId(k.id), name: str(k.name), updated: +k.updated || 0,
@@ -269,17 +270,22 @@ function viewNotes() {
 
 /* ---------- not okuma ---------- */
 const preview = b => esc(sentenceText(b).slice(0, 40)) + (sentenceText(b).length > 40 ? '…' : '');
+const trHTML = b => (b.trTokens || []).map((t, i) => {
+  const sp = i ? `<span class="${t.s && b.trTokens[i - 1].s ? 'en s' : ''}"> </span>` : '';
+  return `${sp}<span class="en ${['s', 'v', 'b', 'm'].filter(k => t[k]).join(' ')}">${esc(t.w.replace(/_/g, ' '))}</span>`;
+}).join('');
 function viewNote(n) {
   const wordItem = (b, w) => ({en: w.en, tr: w.tr, synPairs: w.syn.filter(p => p.en), ctx: sentenceText(b), ctxTr: b.tr});
   app.innerHTML = `<a class="soft" href="#/notlar">‹ Notlar</a><div class="row between"><h1 class="grow">${esc(n.title || 'Başlıksız not')}</h1>${repBox('n', n)}</div>
-    <div class="row"><a class="btn primary" href="#/egzersiz/${n.id}">🎯 Egzersiz yap</a><a class="btn" href="#/duzenle/${n.id}">✏️ Düzenle</a><a class="btn" href="#/aktar/${n.id}">📄 PDF / Word</a><button id="all">👁 Anlamları göster</button><button id="fold">↕ Hepsini aç/kapat</button></div>
+    ${sec('actions', false, '☰ İşlemler', `<div class="row"><a class="btn primary" href="#/egzersiz/${n.id}">🎯 Egzersiz yap</a><a class="btn" href="#/duzenle/${n.id}">✏️ Düzenle</a><a class="btn" href="#/aktar/${n.id}">📄 PDF / Word</a><button id="all">👁 Anlamları göster</button><button id="fold">↕ Hepsini aç/kapat</button></div>
+    `, 'actions')}
     <p class="soft">${esc(n.stage)} · Son tekrar: ${trDate(n.rep.last)} · Önce hatırlamaya çalışın, sonra kelimeye dokunun.</p>
     ${n.blocks.map((b, i) => {
       const words = b.words.filter(w => w.en);
       return sec('v:' + b.id, true, `${i + 1}. cümle <span class="soft closed-only">${preview(b)}</span>`, `<div data-b="${i}">
         <div class="sentence">${sentenceHTML(b)}</div>
         <div class="row" style="margin:6px 0">${speakBtn(sentenceText(b))}</div>
-        ${b.tr ? sec('vt:' + b.id, false, 'Cümlenin Türkçesi', `<p data-trtext>${esc(b.tr)}</p>`, 'sub') : ''}
+        ${b.tr ? sec('vt:' + b.id, false, 'Cümlenin Türkçesi', `<p data-trtext>${trHTML(b)}</p>`, 'sub') : ''}
         ${words.length ? sec('vw:' + b.id, false, `Kelimeler ve eş anlamlılar (${words.length})`, words.map(w => `<div class="row between"><div class="grow">${glossHTML(w)}</div>${starBtn(wordItem(b, w))}</div>`).join(''), 'sub') : ''}
         ${b.memo ? sec('vm:' + b.id, false, '📝 Ek açıklama', `<p style="white-space:pre-wrap">${esc(b.memo)}</p>`, 'sub') : ''}
       </div>`, 'card');
@@ -296,9 +302,9 @@ function viewNote(n) {
     '#all': el => {
       const open = !el.dataset.open; el.dataset.open = open ? '1' : ''; el.textContent = open ? '🙈 Anlamları gizle' : '👁 Anlamları göster';
       app.querySelectorAll('.mean').forEach(m => m.hidden = !open || !m.textContent);
-      if (open) app.querySelectorAll('details').forEach(d => d.open = true);
+      if (open) app.querySelectorAll('details:not(.actions)').forEach(d => d.open = true);
     },
-    '#fold': () => { const all = [...app.querySelectorAll('details')]; const open = all.some(d => !d.open); all.forEach(d => d.open = open); },
+    '#fold': () => { const all = [...app.querySelectorAll('details:not(.actions)')]; const open = all.some(d => !d.open); all.forEach(d => d.open = open); },
     '#todeck': () => {
       const name = `${n.title || n.date} (nottan)`;
       let deck = db.decks.find(d => d.name === name);
@@ -337,7 +343,8 @@ function docModel(notes, meanings) {
         ...(k ? [text(' ', {s: t.s && b.tokens[k - 1].s})] : []),
         text(t.w.replace(/_/g, ' '), {s: t.s, v: t.v, b: t.b, m: t.m})
       ]));
-      if (meanings && b.tr) para('p', [text('Türkçesi: ', {b: true}), text(b.tr)]);
+      if (meanings && b.tr) para('p', [text('Türkçesi: ', {b: true}), ...b.trTokens.flatMap((t, k) => [
+        ...(k ? [text(' ', {s: t.s && b.trTokens[k - 1].s})] : []), text(t.w.replace(/_/g, ' '), {s: t.s, v: t.v, b: t.b, m: t.m})])]);
       const glossary = b.tokens.filter(t => t.tr).map(t => `${norm(t.w)}: ${t.tr}`);
       if (meanings && glossary.length) para('soft', [text(glossary.join('  ·  '))]);
       for (const w of b.words.filter(w => w.en)) {
@@ -478,7 +485,10 @@ function viewEdit(n) {
       <textarea data-f="text" autocapitalize="sentences">${esc(b.tokens.map(t => t.w).join(' '))}</textarea>
       <div class="soft">Aracı seçip aşağıdaki kelimelere dokunun:</div>
       <div class="paint sentence">${paintHTML(b)}</div>
-      ${sec('et:' + b.id, false, `Cümlenin Türkçesi ${b.tr ? '✓' : ''}`, `<textarea data-f="tr" aria-label="Cümlenin Türkçesi">${esc(b.tr)}</textarea>`, 'sub')}
+      ${sec('et:' + b.id, false, `Cümlenin Türkçesi ${b.tr ? '✓' : ''}`, `<textarea data-f="tr" aria-label="Cümlenin Türkçesi">${esc(b.tr)}</textarea>
+        <div class="tools inner">${TOOLS.filter(([k]) => k !== 'tr').map(([k, h]) => `<button data-tool="${k}" class="${tool === k ? 'on' : ''}">${h}</button>`).join('')}</div>
+        <div class="soft">Aracı seçip Türkçe kelimelere dokunun:</div>
+        <div class="paint sentence trpaint">${paintHTML({tokens: b.trTokens || []})}</div>`, 'sub')}
       ${sec('ews:' + b.id, false, `Kelimeler, eş anlamlılar (=), ilişkililer (—) <span class="soft">(${b.words.length})</span>`, `${b.words.map(wordBox).join('')}<button class="small" data-addword>+ Kelime ekle</button> <button class="small" data-quick>⚡ Hızlı ekle</button>`, 'sub')}
       ${sec('em:' + b.id, false, `Ek açıklama ${b.memo ? '✓' : ''}`, `<textarea data-f="memo" aria-label="Ek açıklama">${esc(b.memo)}</textarea>`, 'sub')}
       <button class="small danger" data-delblock>🗑 Cümleyi sil</button></div>`, 'card')).join('')}
@@ -491,24 +501,26 @@ function viewEdit(n) {
     const b = blockOf(el);
     if (el.dataset.f === 'text') { b.tokens = tokenize(el.value, b.tokens); el.closest('[data-b]').querySelector('.paint').innerHTML = paintHTML(b); }
     else b[el.dataset.f] = el.value;
+    if (el.dataset.f === 'tr') { b.trTokens = tokenize(el.value, b.trTokens || []); el.closest('[data-b]').querySelector('.trpaint').innerHTML = paintHTML({tokens: b.trTokens}); }
     touch(n);
   });
   app.querySelectorAll('[data-w]').forEach(el => el.oninput = () => { const [wi, k] = el.dataset.w.split(','); const w = blockOf(el).words[wi]; w[k] = el.value; el.closest('[data-b]').querySelector(`[data-wtitle="${wi}"]`).innerHTML = wordTitle(w); touch(n); });
   app.querySelectorAll('[data-p]').forEach(el => el.oninput = () => { const [kind, wi, pi, k] = el.dataset.p.split(','); blockOf(el).words[wi][kind][pi][k] = el.value; touch(n); });
   app.querySelectorAll('.paint').forEach(box => box.onclick = e => {
     const el = e.target.closest('[data-i]'); if (!el) return;
-    const b = blockOf(box), t = b.tokens[el.dataset.i];
-    const done = () => { box.innerHTML = paintHTML(b); touch(n); };
+    const b = blockOf(box), turkish = box.classList.contains('trpaint'), tokens = turkish ? b.trTokens : b.tokens, t = tokens[el.dataset.i];
+    const done = () => { box.innerHTML = paintHTML({tokens}); touch(n); };
+    if (turkish && tool === 'tr') return toast('Türkçe cümlede boyama aracı seçin (Özne, Yüklem, Kalın, Mavi).');
     if (tool === 'tr') return ask(`“${t.w.replace(/_/g, ' ')}” için Türkçe anlam`, [{label: 'Anlam', value: t.tr || knownMeaning(t.w)}], ([v]) => { t.tr = v; done(); });
     if (tool === 'x') t.s = t.v = t.b = t.m = false;
     else { t[tool] = !t[tool]; if (t[tool] && tool === 'v') t.m = false; if (t[tool] && tool === 'm') t.v = false; }
     done();
   });
   on({
-    '[data-tool]': el => { tool = el.dataset.tool; app.querySelectorAll('[data-tool]').forEach(x => x.classList.toggle('on', x === el)); },
+    '[data-tool]': el => { tool = el.dataset.tool; app.querySelectorAll('[data-tool]').forEach(x => x.classList.toggle('on', x.dataset.tool === tool)); },
     '#addblock': () => {
       for (const b of n.blocks) openState.set('e:' + b.id, false);
-      const b = {id: uid(), tokens: [], tr: '', memo: '', words: []}; n.blocks.push(b); openState.set('e:' + b.id, true); openState.set('info:' + n.id, false);
+      const b = {id: uid(), tokens: [], tr: '', trTokens: [], memo: '', words: []}; n.blocks.push(b); openState.set('e:' + b.id, true); openState.set('info:' + n.id, false);
       touch(n); viewEdit(n); const a = app.querySelectorAll('[data-f=text]'); a[a.length - 1].focus();
     },
     '#delnote': () => confirmBox('Bu not kalıcı olarak silinsin mi?', () => { db.notes = db.notes.filter(x => x !== n); save(); badges(); location.hash = '#/notlar'; }),
